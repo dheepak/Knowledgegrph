@@ -1,0 +1,12 @@
+/* Chase Freedom tenant brand tokens */
+:root,
+[data-tenant='chase-freedom'] {
+  --kg-color-primary: #006dae;
+  --kg-color-accent: #1d9e75;
+  --kg-color-surface: #ffffff;
+  --kg-color-surface-muted: #f0f6fa;
+  --kg-color-text: #10222e;
+  --kg-color-text-muted: #4a606e;
+  --kg-radius: 0.75rem;
+  --kg-font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+}

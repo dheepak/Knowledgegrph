@@ -1,0 +1,28 @@
+@import 'tailwindcss';
+
+:root {
+  --kg-color-primary: #0f4c81;
+  --kg-color-accent: #1d9e75;
+  --kg-color-surface: #ffffff;
+  --kg-color-surface-muted: #f5f7fa;
+  --kg-color-text: #111827;
+  --kg-color-text-muted: #4b5563;
+  --kg-radius: 0.75rem;
+}
+
+@theme inline {
+  --color-brand: var(--kg-color-primary);
+  --color-accent: var(--kg-color-accent);
+  --color-surface: var(--kg-color-surface);
+  --color-surface-muted: var(--kg-color-surface-muted);
+  --color-ink: var(--kg-color-text);
+  --color-ink-muted: var(--kg-color-text-muted);
+  --radius-brand: var(--kg-radius);
+}
+
+body {
+  background: var(--kg-color-surface-muted);
+  color: var(--kg-color-text);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}

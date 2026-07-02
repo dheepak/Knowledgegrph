@@ -1,0 +1,16 @@
+{
+  "slug": "chase-freedom",
+  "name": "Chase Freedom Cards",
+  "domain": null,
+  "status": "active",
+  "config": {
+    "primaryColor": "#006DAE",
+    "accentColor": "#1D9E75",
+    "logoText": "Chase Freedom",
+    "defaultTemplate": "product-family-landing",
+    "rootEntityKey": "chase-freedom",
+    "seoTitle": "Chase Freedom Credit Cards — Cash Back with No Annual Fee",
+    "seoDescription": "Compare Chase Freedom Unlimited, Flex, and Rise — no annual fee cash back cards with Ultimate Rewards.",
+    "canonicalBaseUrl": "http://localhost:3002/chase-freedom"
+  }
+}

@@ -1,0 +1,12 @@
+[
+  { "entityKey": "chase",             "synonyms": ["Chase Bank", "JPMorgan Chase", "JPMC", "JPMorgan Chase & Co.", "JPMorgan Chase Bank N.A."] },
+  { "entityKey": "chase-freedom",     "synonyms": ["Freedom Card", "Freedom Cards", "Freedom family", "Chase Freedom cards"] },
+  { "entityKey": "cash-back-rewards", "synonyms": ["Cash Back", "Cashback", "CB Rewards"] },
+  { "entityKey": "ultimate-rewards",  "synonyms": ["Ultimate Rewards", "UR Points", "UR", "Rewards Portal", "Chase Rewards"] },
+  { "entityKey": "chase-mobile-app",  "synonyms": ["Chase Mobile", "Chase App", "Mobile Banking App", "Chase banking app"] },
+  { "entityKey": "freedom-unlimited", "synonyms": ["Chase Freedom Unlimited", "CFU", "Freedom 1.5%"] },
+  { "entityKey": "freedom-flex",      "synonyms": ["Chase Freedom Flex", "CFF", "Freedom 5%"] },
+  { "entityKey": "freedom-rise",      "synonyms": ["Chase Freedom Rise", "Freedom Rise"] },
+  { "entityKey": "no-annual-fee",     "synonyms": ["No AF", "$0 Annual Fee", "No yearly fee", "Annual Fee: $0", "no fee"] },
+  { "entityKey": "digital-wallet",    "synonyms": ["Mobile Wallet", "Contactless Payment", "NFC payment", "tap to pay"] }
+]

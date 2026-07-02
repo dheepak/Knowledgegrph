@@ -1,0 +1,26 @@
+[
+  {
+    "slug": "product-family-landing",
+    "name": "Product Family Landing Page",
+    "description": "Assembles all cards in the Freedom family with features and rewards chain",
+    "cypher_query": "MATCH (pl:Entity { tenantId: $tenantId, id: $rootEntityId, status: 'published' }) MATCH (pl)-[:INCLUDES { tenantId: $tenantId }]->(product:Entity { status: 'published' }) OPTIONAL MATCH (pl)-[:EARNS { tenantId: $tenantId }]->(reward:Entity) OPTIONAL MATCH (pl)-[:HAS_FEATURE { tenantId: $tenantId }]->(feature:Entity) RETURN pl AS productLine, collect(DISTINCT product) AS products, collect(DISTINCT reward) AS rewards, collect(DISTINCT feature) AS features",
+    "output_schema": { "productLine": "Entity", "products": "Entity[]", "rewards": "Entity[]", "features": "Entity[]" },
+    "layout": { "hero": "productLine", "cards": "products", "rewards": "rewards", "features": "features" }
+  },
+  {
+    "slug": "card-detail",
+    "name": "Card Detail Page",
+    "description": "Full single-card page with all connected data",
+    "cypher_query": "MATCH (p:Entity { tenantId: $tenantId, id: $rootEntityId, status: 'published' }) OPTIONAL MATCH (p)-[:ISSUED_ON { tenantId: $tenantId }]->(network:Entity) OPTIONAL MATCH (p)<-[:INCLUDES { tenantId: $tenantId }]-(family:Entity) OPTIONAL MATCH (family)-[:EARNS { tenantId: $tenantId }]->(reward:Entity) OPTIONAL MATCH (family)-[:HAS_FEATURE { tenantId: $tenantId }]->(feature:Entity) RETURN p AS card, network, family, collect(DISTINCT reward) AS rewards, collect(DISTINCT feature) AS features",
+    "output_schema": { "card": "Entity", "network": "Entity", "family": "Entity", "rewards": "Entity[]", "features": "Entity[]" },
+    "layout": { "hero": "card", "network": "network", "rewards": "rewards", "features": "features" }
+  },
+  {
+    "slug": "card-comparison",
+    "name": "Card Comparison Page",
+    "description": "Side-by-side comparison of all cards in the family",
+    "cypher_query": "MATCH (pl:Entity { tenantId: $tenantId, id: $rootEntityId, status: 'published' })-[:INCLUDES { tenantId: $tenantId }]->(p:Entity { status: 'published' }) OPTIONAL MATCH (p)-[:ISSUED_ON { tenantId: $tenantId }]->(network:Entity) OPTIONAL MATCH (pl)-[:HAS_FEATURE { tenantId: $tenantId }]->(feature:Entity) RETURN pl AS productLine, collect(DISTINCT { card: p, network: network }) AS cards, collect(DISTINCT feature) AS sharedFeatures",
+    "output_schema": { "productLine": "Entity", "cards": "{ card: Entity, network: Entity }[]", "sharedFeatures": "Entity[]" },
+    "layout": { "columns": "cards", "rows": "sharedFeatures" }
+  }
+]

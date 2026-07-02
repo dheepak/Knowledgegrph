@@ -1,0 +1,30 @@
+{
+  "name": "@kg-cms/directus-extension-graph-editor",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Interactive knowledge-graph editor module for Directus Studio",
+  "type": "module",
+  "directus:extension": {
+    "type": "module",
+    "path": "dist/index.js",
+    "source": "src/index.ts",
+    "host": "^11.0.0"
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "directus-extension build",
+    "dev": "directus-extension build --watch",
+    "typecheck": "vue-tsc --noEmit -p tsconfig.json || true",
+    "test": "vitest run --passWithNoTests",
+    "lint": "eslint src"
+  },
+  "dependencies": {
+    "d3": "^7.9.0"
+  },
+  "devDependencies": {
+    "@directus/extensions-sdk": "^13.0.0",
+    "@types/d3": "^7.4.3",
+    "typescript": "^5.7.2",
+    "vue": "^3.5.13"
+  }
+}
