@@ -1,0 +1,127 @@
+# Local development stack — see CLAUDE.md §12
+name: kg-cms-platform
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-directus}
+      POSTGRES_USER: ${DB_USER:-directus}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-CHANGEME}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-directus}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    command: >-
+      sh -c 'if [ -n "$$REDIS_PASSWORD" ]; then exec redis-server --requirepass "$$REDIS_PASSWORD"; else exec redis-server; fi'
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  neo4j:
+    image: neo4j:5
+    environment:
+      NEO4J_AUTH: ${NEO4J_USER:-neo4j}/${NEO4J_PASSWORD:-CHANGEME}
+      NEO4J_PLUGINS: '["apoc"]'
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    volumes:
+      - neo4j_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:7474 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  directus:
+    build: ./services/directus
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      DB_CLIENT: pg
+      DB_HOST: postgres
+      REDIS_HOST: redis
+      ADMIN_EMAIL: ${DIRECTUS_ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${DIRECTUS_ADMIN_PASSWORD}
+      SECRET: ${DIRECTUS_SECRET}
+      WEBSOCKETS_ENABLED: "true"
+      EXTENSIONS_AUTO_RELOAD: "true"
+    ports:
+      - "8055:8055"
+    volumes:
+      - ./services/directus/extensions:/directus/extensions
+      - directus_uploads:/directus/uploads
+
+  graph-api-bridge:
+    build:
+      context: .
+      dockerfile: services/graph-api-bridge/Dockerfile
+    depends_on:
+      - postgres
+      - redis
+      - neo4j
+    env_file: .env
+    environment:
+      NEO4J_URI: bolt://neo4j:7687
+      REDIS_URL: redis://redis:6379
+      DIRECTUS_URL: http://directus:8055
+      AI_SERVICE_URL: http://ai-service:3001
+      DELIVERY_URL: http://delivery-web:3002
+    ports:
+      - "3000:3000"
+
+  ai-service:
+    build:
+      context: .
+      dockerfile: services/ai-service/Dockerfile
+    env_file: .env
+    ports:
+      - "3001:3001"
+
+  webhook-worker:
+    build:
+      context: .
+      dockerfile: services/webhook-worker/Dockerfile
+    depends_on:
+      - graph-api-bridge
+    env_file: .env
+    environment:
+      BRIDGE_URL: http://graph-api-bridge:3000
+      DELIVERY_URL: http://delivery-web:3002
+
+  delivery-web:
+    build:
+      context: .
+      dockerfile: apps/delivery-web/Dockerfile
+    depends_on:
+      - graph-api-bridge
+    env_file: .env
+    environment:
+      NEXT_PUBLIC_BRIDGE_URL: http://localhost:3000
+      BRIDGE_INTERNAL_URL: http://graph-api-bridge:3000
+    ports:
+      - "3002:3002"
+
+volumes:
+  postgres_data:
+  neo4j_data:
+  directus_uploads:

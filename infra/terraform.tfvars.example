@@ -1,0 +1,9 @@
+# Copy to terraform.tfvars and fill in — terraform.tfvars is gitignored.
+project_id           = "kg-cms-prod"
+region               = "us-central1"
+environment          = "prod"
+db_tier              = "db-n1-standard-2"
+neo4j_connection_uri = "neo4j+s://xxxxxxxx.databases.neo4j.io"
+anthropic_api_key    = "sk-ant-..."
+alert_email          = "platform-alerts@example.com"
+domain               = "example.com"

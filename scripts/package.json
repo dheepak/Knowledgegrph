@@ -1,0 +1,21 @@
+{
+  "name": "@kg-cms/scripts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Operational CLI scripts for the KG-CMS platform",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@kg-cms/graph-types": "workspace:*",
+    "dotenv": "^16.4.7",
+    "neo4j-driver": "^5.27.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

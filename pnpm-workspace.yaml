@@ -1,0 +1,8 @@
+packages:
+  - "packages/*"
+  - "services/graph-api-bridge"
+  - "services/ai-service"
+  - "services/webhook-worker"
+  - "services/directus/extensions/graph-editor"
+  - "apps/*"
+  - "scripts"
