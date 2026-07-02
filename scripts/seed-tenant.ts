@@ -166,6 +166,9 @@ async function main(): Promise<void> {
   console.log(`✓ ${templates.length} templates in Directus`);
 
   // ── 5. Mirror graph into Neo4j ───────────────────────────────
+  // Neo4j uses the tenant SLUG as tenantId — it is the identifier carried in
+  // all Graph API Bridge URLs (/api/chase-freedom/...). Directus keeps UUIDs.
+  const graphTenantId = tenant.slug;
   const driver = createDriver();
   const session = driver.session({ database: NEO4J_DATABASE });
   try {
@@ -178,7 +181,7 @@ async function main(): Promise<void> {
              e.type = $type, e.description = $description,
              e.status = 'published', e.version = 1, e.datePublished = datetime()
          SET e:\`${typeLabel(entity.type)}\``,
-        { tenantId, id, ...entity },
+        { tenantId: graphTenantId, id, ...entity },
       );
     }
 
@@ -188,7 +191,7 @@ async function main(): Promise<void> {
          MATCH (t:Entity { tenantId: $tenantId, id: $targetId })
          MERGE (s)-[r:\`${rel.relType}\` { tenantId: $tenantId }]->(t)`,
         {
-          tenantId,
+          tenantId: graphTenantId,
           sourceId: entityIdByKey.get(rel.sourceKey),
           targetId: entityIdByKey.get(rel.targetKey),
         },
@@ -202,7 +205,7 @@ async function main(): Promise<void> {
            MERGE (s:Synonym { tenantId: $tenantId, normalizedTerm: toLower($term) })
            SET s.term = $term
            MERGE (e)-[:HAS_SYNONYM { tenantId: $tenantId }]->(s)`,
-          { tenantId, entityId: entityIdByKey.get(cluster.entityKey), term },
+          { tenantId: graphTenantId, entityId: entityIdByKey.get(cluster.entityKey), term },
         );
       }
     }

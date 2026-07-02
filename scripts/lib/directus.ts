@@ -55,6 +55,16 @@ export class DirectusClient {
     return (json.data ?? json) as T;
   }
 
+  /** Find one record on a system endpoint (/roles, /policies, /flows, ...). */
+  async findOneSystem<T = Record<string, unknown>>(
+    endpoint: string,
+    filter: Record<string, unknown>,
+  ): Promise<T | null> {
+    const params = new URLSearchParams({ filter: JSON.stringify(filter), limit: '1' });
+    const items = await this.request<T[]>('GET', `${endpoint}?${params}`);
+    return items[0] ?? null;
+  }
+
   /** Find one item by filter; returns null when absent. */
   async findOne<T = Record<string, unknown>>(
     collection: string,

@@ -38,6 +38,10 @@ until curl -sf http://localhost:8055/server/health > /dev/null 2>&1; do sleep 2;
 pnpm exec tsx scripts/directus-schema.ts
 echo "✓ Directus schema applied"
 
+# 7b. Configure roles + webhook flow
+pnpm exec tsx scripts/directus-setup.ts
+echo "✓ Directus roles + webhooks configured"
+
 # 8. Seed entity types (shared across tenants)
 pnpm exec tsx scripts/seed-entity-types.ts
 echo "✓ Entity types seeded"

@@ -1,0 +1,435 @@
+version: 1
+directus: 11.0.0
+vendor: postgres
+
+collections:
+  - collection: kg_tenants
+    meta:
+      accountability: all
+      icon: language
+      note: Websites hosted on the platform
+      display_template: "{{name}} ({{slug}})"
+      sort_field: null
+      archive_field: status
+      archive_value: archived
+      unarchive_value: active
+      singleton: false
+    schema:
+      name: kg_tenants
+
+  - collection: kg_entity_types
+    meta:
+      accountability: all
+      icon: category
+      note: Shared entity type registry (7 types, all tenants)
+      display_template: "{{label}}"
+      singleton: false
+    schema:
+      name: kg_entity_types
+
+  - collection: kg_entities
+    meta:
+      accountability: all
+      icon: hub
+      note: Canonical knowledge graph entities
+      display_template: "{{name}}"
+      archive_field: status
+      archive_value: archived
+      unarchive_value: draft
+      singleton: false
+    schema:
+      name: kg_entities
+
+  - collection: kg_relationships
+    meta:
+      accountability: all
+      icon: linear_scale
+      note: Directed edges between entities
+      display_template: "{{rel_type}}"
+      archive_field: status
+      archive_value: archived
+      unarchive_value: draft
+      singleton: false
+    schema:
+      name: kg_relationships
+
+  - collection: kg_synonyms
+    meta:
+      accountability: all
+      icon: label
+      note: Aliases resolving to canonical entities
+      display_template: "{{term}}"
+      singleton: false
+    schema:
+      name: kg_synonyms
+
+  - collection: kg_templates
+    meta:
+      accountability: all
+      icon: dashboard_customize
+      note: Cypher-driven page templates
+      display_template: "{{name}}"
+      singleton: false
+    schema:
+      name: kg_templates
+
+fields:
+  # ── kg_tenants ─────────────────────────────────────────────
+  - collection: kg_tenants
+    field: id
+    type: uuid
+    meta: { special: [uuid], interface: input, readonly: true, hidden: true }
+    schema: { is_primary_key: true, is_nullable: false }
+  - collection: kg_tenants
+    field: slug
+    type: string
+    meta: { interface: input, required: true, options: { slug: true }, note: "URL-safe unique slug used in all URLs" }
+    schema: { is_unique: true, is_nullable: false }
+  - collection: kg_tenants
+    field: name
+    type: string
+    meta: { interface: input, required: true }
+    schema: { is_nullable: false }
+  - collection: kg_tenants
+    field: domain
+    type: string
+    meta: { interface: input, note: "Optional custom domain" }
+    schema: { is_nullable: true }
+  - collection: kg_tenants
+    field: status
+    type: string
+    meta:
+      interface: select-dropdown
+      options:
+        choices:
+          - { text: Active, value: active }
+          - { text: Inactive, value: inactive }
+          - { text: Archived, value: archived }
+    schema: { default_value: active, is_nullable: false }
+  - collection: kg_tenants
+    field: config
+    type: json
+    meta: { interface: input-code, options: { language: json }, note: "Brand config, templates, SEO" }
+    schema: { is_nullable: true }
+  - collection: kg_tenants
+    field: date_created
+    type: timestamp
+    meta: { special: [date-created], interface: datetime, readonly: true, hidden: true }
+    schema: {}
+  - collection: kg_tenants
+    field: date_updated
+    type: timestamp
+    meta: { special: [date-updated], interface: datetime, readonly: true, hidden: true }
+    schema: {}
+
+  # ── kg_entity_types ────────────────────────────────────────
+  - collection: kg_entity_types
+    field: id
+    type: string
+    meta: { interface: input, readonly: false, note: "ORG | PRODUCT_LINE | PRODUCT | PROGRAM | SERVICE | CONCEPT | FEATURE" }
+    schema: { is_primary_key: true, is_nullable: false }
+  - collection: kg_entity_types
+    field: label
+    type: string
+    meta: { interface: input, required: true }
+    schema: { is_nullable: false }
+  - collection: kg_entity_types
+    field: color
+    type: string
+    meta: { interface: select-color }
+    schema: { is_nullable: true }
+  - collection: kg_entity_types
+    field: icon
+    type: string
+    meta: { interface: select-icon }
+    schema: { is_nullable: true }
+  - collection: kg_entity_types
+    field: default_radius
+    type: integer
+    meta: { interface: input }
+    schema: { default_value: 20 }
+
+  # ── kg_entities ────────────────────────────────────────────
+  - collection: kg_entities
+    field: id
+    type: uuid
+    meta: { special: [uuid], interface: input, readonly: true, hidden: true }
+    schema: { is_primary_key: true, is_nullable: false }
+  - collection: kg_entities
+    field: tenant_id
+    type: uuid
+    meta: { interface: select-dropdown-m2o, required: true, special: [m2o], display: related-values, display_options: { template: "{{name}}" } }
+    schema: { is_nullable: false, foreign_key_table: kg_tenants, foreign_key_column: id }
+  - collection: kg_entities
+    field: entity_key
+    type: string
+    meta: { interface: input, required: true, options: { slug: true }, note: "slug-style, unique per tenant" }
+    schema: { is_nullable: false }
+  - collection: kg_entities
+    field: name
+    type: string
+    meta: { interface: input, required: true }
+    schema: { is_nullable: false }
+  - collection: kg_entities
+    field: short
+    type: string
+    meta: { interface: input, note: "Abbreviated label for graph canvas" }
+    schema: { is_nullable: true }
+  - collection: kg_entities
+    field: type
+    type: string
+    meta: { interface: select-dropdown-m2o, required: true, special: [m2o] }
+    schema: { is_nullable: false, foreign_key_table: kg_entity_types, foreign_key_column: id }
+  - collection: kg_entities
+    field: description
+    type: text
+    meta: { interface: input-multiline, note: "One-sentence canonical description" }
+    schema: { is_nullable: true }
+  - collection: kg_entities
+    field: status
+    type: string
+    meta:
+      interface: select-dropdown
+      options:
+        choices:
+          - { text: Draft, value: draft }
+          - { text: In Review, value: in_review }
+          - { text: Published, value: published }
+          - { text: Archived, value: archived }
+    schema: { default_value: draft, is_nullable: false }
+  - collection: kg_entities
+    field: owner
+    type: uuid
+    meta: { interface: select-dropdown-m2o, special: [m2o] }
+    schema: { is_nullable: true, foreign_key_table: directus_users, foreign_key_column: id }
+  - collection: kg_entities
+    field: version
+    type: integer
+    meta: { interface: input, readonly: true, note: "Auto-increment on each publish" }
+    schema: { default_value: 1, is_nullable: false }
+  - collection: kg_entities
+    field: external_url
+    type: string
+    meta: { interface: input }
+    schema: { is_nullable: true }
+  - collection: kg_entities
+    field: legal_disclaimer
+    type: text
+    meta: { interface: input-multiline }
+    schema: { is_nullable: true }
+  - collection: kg_entities
+    field: date_created
+    type: timestamp
+    meta: { special: [date-created], interface: datetime, readonly: true, hidden: true }
+    schema: {}
+  - collection: kg_entities
+    field: date_updated
+    type: timestamp
+    meta: { special: [date-updated], interface: datetime, readonly: true, hidden: true }
+    schema: {}
+  - collection: kg_entities
+    field: date_published
+    type: timestamp
+    meta: { interface: datetime, readonly: true, note: "Set on first publish" }
+    schema: { is_nullable: true }
+
+  # ── kg_relationships ───────────────────────────────────────
+  - collection: kg_relationships
+    field: id
+    type: uuid
+    meta: { special: [uuid], interface: input, readonly: true, hidden: true }
+    schema: { is_primary_key: true, is_nullable: false }
+  - collection: kg_relationships
+    field: tenant_id
+    type: uuid
+    meta: { interface: select-dropdown-m2o, required: true, special: [m2o] }
+    schema: { is_nullable: false, foreign_key_table: kg_tenants, foreign_key_column: id }
+  - collection: kg_relationships
+    field: source_entity
+    type: uuid
+    meta: { interface: select-dropdown-m2o, required: true, special: [m2o], display: related-values, display_options: { template: "{{name}}" } }
+    schema: { is_nullable: false, foreign_key_table: kg_entities, foreign_key_column: id }
+  - collection: kg_relationships
+    field: target_entity
+    type: uuid
+    meta: { interface: select-dropdown-m2o, required: true, special: [m2o], display: related-values, display_options: { template: "{{name}}" } }
+    schema: { is_nullable: false, foreign_key_table: kg_entities, foreign_key_column: id }
+  - collection: kg_relationships
+    field: rel_type
+    type: string
+    meta:
+      interface: select-dropdown
+      required: true
+      options:
+        choices:
+          - { text: PARENT_OF, value: PARENT_OF }
+          - { text: MEMBER_OF, value: MEMBER_OF }
+          - { text: OWNS, value: OWNS }
+          - { text: OPERATES, value: OPERATES }
+          - { text: LICENSED_FROM, value: LICENSED_FROM }
+          - { text: INCLUDES, value: INCLUDES }
+          - { text: EARNS, value: EARNS }
+          - { text: HAS_FEATURE, value: HAS_FEATURE }
+          - { text: OFFERS, value: OFFERS }
+          - { text: SUPPORTS, value: SUPPORTS }
+          - { text: REDEEMED_VIA, value: REDEEMED_VIA }
+          - { text: ISSUED_ON, value: ISSUED_ON }
+          - { text: ENABLES, value: ENABLES }
+    schema: { is_nullable: false }
+  - collection: kg_relationships
+    field: status
+    type: string
+    meta:
+      interface: select-dropdown
+      options:
+        choices:
+          - { text: Draft, value: draft }
+          - { text: Published, value: published }
+          - { text: Archived, value: archived }
+    schema: { default_value: draft, is_nullable: false }
+  - collection: kg_relationships
+    field: properties
+    type: json
+    meta: { interface: input-code, options: { language: json }, note: "Optional metadata on the edge" }
+    schema: { is_nullable: true }
+  - collection: kg_relationships
+    field: date_created
+    type: timestamp
+    meta: { special: [date-created], interface: datetime, readonly: true, hidden: true }
+    schema: {}
+  - collection: kg_relationships
+    field: date_updated
+    type: timestamp
+    meta: { special: [date-updated], interface: datetime, readonly: true, hidden: true }
+    schema: {}
+
+  # ── kg_synonyms ────────────────────────────────────────────
+  - collection: kg_synonyms
+    field: id
+    type: uuid
+    meta: { special: [uuid], interface: input, readonly: true, hidden: true }
+    schema: { is_primary_key: true, is_nullable: false }
+  - collection: kg_synonyms
+    field: tenant_id
+    type: uuid
+    meta: { interface: select-dropdown-m2o, required: true, special: [m2o] }
+    schema: { is_nullable: false, foreign_key_table: kg_tenants, foreign_key_column: id }
+  - collection: kg_synonyms
+    field: entity_id
+    type: uuid
+    meta: { interface: select-dropdown-m2o, required: true, special: [m2o], display: related-values, display_options: { template: "{{name}}" } }
+    schema: { is_nullable: false, foreign_key_table: kg_entities, foreign_key_column: id }
+  - collection: kg_synonyms
+    field: term
+    type: string
+    meta: { interface: input, required: true, note: "Unique per tenant — a term resolves to exactly one entity" }
+    schema: { is_nullable: false }
+  - collection: kg_synonyms
+    field: date_created
+    type: timestamp
+    meta: { special: [date-created], interface: datetime, readonly: true, hidden: true }
+    schema: {}
+
+  # ── kg_templates ───────────────────────────────────────────
+  - collection: kg_templates
+    field: id
+    type: uuid
+    meta: { special: [uuid], interface: input, readonly: true, hidden: true }
+    schema: { is_primary_key: true, is_nullable: false }
+  - collection: kg_templates
+    field: tenant_id
+    type: uuid
+    meta: { interface: select-dropdown-m2o, special: [m2o], note: "Nullable = shared template" }
+    schema: { is_nullable: true, foreign_key_table: kg_tenants, foreign_key_column: id }
+  - collection: kg_templates
+    field: slug
+    type: string
+    meta: { interface: input, required: true, options: { slug: true } }
+    schema: { is_nullable: false }
+  - collection: kg_templates
+    field: name
+    type: string
+    meta: { interface: input, required: true }
+    schema: { is_nullable: false }
+  - collection: kg_templates
+    field: description
+    type: text
+    meta: { interface: input-multiline }
+    schema: { is_nullable: true }
+  - collection: kg_templates
+    field: cypher_query
+    type: text
+    meta: { interface: input-code, options: { language: plaintext }, note: "$tenantId and $rootEntityId always available" }
+    schema: { is_nullable: false }
+  - collection: kg_templates
+    field: output_schema
+    type: json
+    meta: { interface: input-code, options: { language: json } }
+    schema: { is_nullable: true }
+  - collection: kg_templates
+    field: layout
+    type: json
+    meta: { interface: input-code, options: { language: json }, note: "Slot definitions" }
+    schema: { is_nullable: true }
+  - collection: kg_templates
+    field: status
+    type: string
+    meta:
+      interface: select-dropdown
+      options:
+        choices:
+          - { text: Draft, value: draft }
+          - { text: Published, value: published }
+    schema: { default_value: draft, is_nullable: false }
+  - collection: kg_templates
+    field: date_created
+    type: timestamp
+    meta: { special: [date-created], interface: datetime, readonly: true, hidden: true }
+    schema: {}
+
+relations:
+  - collection: kg_entities
+    field: tenant_id
+    related_collection: kg_tenants
+    meta: { one_field: null, junction_field: null }
+    schema: { on_delete: CASCADE }
+  - collection: kg_entities
+    field: type
+    related_collection: kg_entity_types
+    meta: { one_field: null, junction_field: null }
+    schema: { on_delete: NO ACTION }
+  - collection: kg_entities
+    field: owner
+    related_collection: directus_users
+    meta: { one_field: null, junction_field: null }
+    schema: { on_delete: SET NULL }
+  - collection: kg_relationships
+    field: tenant_id
+    related_collection: kg_tenants
+    meta: { one_field: null, junction_field: null }
+    schema: { on_delete: CASCADE }
+  - collection: kg_relationships
+    field: source_entity
+    related_collection: kg_entities
+    meta: { one_field: null, junction_field: null }
+    schema: { on_delete: CASCADE }
+  - collection: kg_relationships
+    field: target_entity
+    related_collection: kg_entities
+    meta: { one_field: null, junction_field: null }
+    schema: { on_delete: CASCADE }
+  - collection: kg_synonyms
+    field: tenant_id
+    related_collection: kg_tenants
+    meta: { one_field: null, junction_field: null }
+    schema: { on_delete: CASCADE }
+  - collection: kg_synonyms
+    field: entity_id
+    related_collection: kg_entities
+    meta: { one_field: null, junction_field: null }
+    schema: { on_delete: CASCADE }
+  - collection: kg_templates
+    field: tenant_id
+    related_collection: kg_tenants
+    meta: { one_field: null, junction_field: null }
+    schema: { on_delete: CASCADE }
