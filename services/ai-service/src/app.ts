@@ -12,19 +12,20 @@ export async function buildApp(): Promise<FastifyInstance> {
 
   app.get('/health', async () => ({ status: 'ok', service: 'ai-service' }));
 
-  await app.register(extractRoutes);
-  await app.register(synonymRoutes);
-  await app.register(complianceRoutes);
-  await app.register(generateRoutes);
-
   // Claude API failures surface as 502 after retries are exhausted.
-  app.setErrorHandler((error, request, reply) => {
+  // Registered before the routes so their encapsulated contexts inherit it.
+  app.setErrorHandler((error: Error & { statusCode?: number }, request, reply) => {
     request.log.error({ err: error.message }, 'request failed');
-    const status = (error as { statusCode?: number }).statusCode;
+    const status = error.statusCode;
     void reply
       .code(status && status < 500 ? status : 502)
       .send({ error: 'AI generation failed', detail: error.message });
   });
+
+  await app.register(extractRoutes);
+  await app.register(synonymRoutes);
+  await app.register(complianceRoutes);
+  await app.register(generateRoutes);
 
   return app;
 }
